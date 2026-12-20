@@ -13,7 +13,7 @@ if game.CoreGui:FindFirstChild("SysBroker") then
 	game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Gold GUI",Text = "GUI already loaded, unload to reload it",Duration = 5;})
 	return
 end
-local version = "1.26.4"
+local version = "1.26.5"
 local Conns = {Unloaded = false, OriginalFOV = workspace.CurrentCamera.FieldOfView}
 local function Track(c)
 	Conns[#Conns+1] = c
@@ -2559,32 +2559,6 @@ do
 
 	local Closing = false
 
-	local function OutroSparkles()
-		local cx = -Crown.Size.X.Offset * 0.3 + Crown.Size.X.Offset / 2
-		local cy = -Crown.Size.Y.Offset * 0.8 + Crown.Size.Y.Offset / 2
-		for i = 1, 14 do
-			local s = Instance.new("Frame")
-			s.AnchorPoint = Vector2.new(0.5, 0.5)
-			s.BackgroundColor3 = (i % 2 == 0) and ACTIVE_COLOR or Color3.fromRGB(255, 245, 170)
-			s.BorderSizePixel = 0
-			s.Size = UDim2.new(0, math.random(4, 8), 0, math.random(4, 8))
-			s.Rotation = 45
-			s.Position = UDim2.new(0, cx, 0, cy)
-			s.ZIndex = 21
-			s.Parent = Background
-
-			local angle = (i / 14) * math.pi * 2 + math.random() * 0.4
-			local dist = math.random(40, 85)
-			TweenService:Create(s, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Position = UDim2.new(0, cx + math.cos(angle) * dist, 0, cy + math.sin(angle) * dist),
-				BackgroundTransparency = 1,
-				Rotation = 225,
-				Size = UDim2.new(0, 0, 0, 0),
-			}):Play()
-			task.delay(0.45, function() s:Destroy() end)
-		end
-	end
-
 	local function PlayOutro()
 		-- Nothing to animate if the GUI is hidden with B
 		if not Background.Visible then return end
@@ -2594,59 +2568,103 @@ do
 		local stats = SysBroker:FindFirstChild("StatsLabel")
 		if stats then stats.Visible = false end
 
-		-- Same zoom sound as the intro, plays during the collapse
 		local OutroSound = Instance.new("Sound")
-		OutroSound.SoundId = "rbxassetid://88740697673041"
+		OutroSound.SoundId = "rbxassetid://138300469"
 		OutroSound.Volume = 1
 		OutroSound.Parent = game:GetService("SoundService")
 		OutroSound:Play()
-		task.delay(2, function() OutroSound:Destroy() end)
+		task.delay(3, function() OutroSound:Destroy() end)
 
 		Background.Draggable = false
+		CloseButton.Visible = false
 
-		-- Glow stroke that flashes in while collapsing
+		local origSize = Background.Size
+		local origPos = Background.Position
+
+		-- Step 1: everything fades away except the frame itself
+		for _, child in ipairs(Background:GetChildren()) do
+			if child:IsA("GuiObject") and child ~= CloseButton then
+				pcall(function()
+					local props = {}
+					if child:IsA("TextLabel") or child:IsA("TextButton") or child:IsA("TextBox") then
+						props.TextTransparency = 1
+					end
+					if child:IsA("ImageLabel") or child:IsA("ImageButton") then
+						props.ImageTransparency = 1
+					end
+					props.BackgroundTransparency = 1
+					TweenService:Create(child, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props):Play()
+				end)
+			end
+		end
+		task.wait(0.18)
+		if not SysBroker.Parent then return end
+
+		-- Step 2: crown fades out on its own
+		TweenService:Create(Crown, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			ImageTransparency = 1,
+		}):Play()
+
+		-- Step 3: a bright flash stroke, then the panel squashes into a thin glowing line
 		local Glow = Instance.new("UIStroke")
-		Glow.Color = ACTIVE_COLOR
-		Glow.Thickness = 0
-		Glow.Transparency = 1
+		Glow.Color = Color3.fromRGB(255, 250, 210)
+		Glow.Thickness = 2
+		Glow.Transparency = 0.5
 		Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		Glow.Parent = Background
 
-		-- Step 1: crown spins and shrinks away with sparkles
-		OutroSparkles()
-		TweenService:Create(Crown, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
-			Size = UDim2.new(0, 0, 0, 0),
-			Rotation = Crown.Rotation + 360,
-		}):Play()
-		task.wait(0.35)
-
-		-- Step 2: title fades, panel collapses into a glowing line
-		Background.ClipsDescendants = true
-		TweenService:Create(TitleBarLabel, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-			TextTransparency = 1,
-			BackgroundTransparency = 1,
-		}):Play()
-		TweenService:Create(Glow, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Thickness = 5,
+		TweenService:Create(Glow, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Thickness = 6,
 			Transparency = 0,
 		}):Play()
-		local collapse = TweenService:Create(Background, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
-			Size = UDim2.new(0, 500, 0, 4),
+		task.wait(0.1)
+		if not SysBroker.Parent then return end
+
+		Background.ClipsDescendants = true
+		local collapse = TweenService:Create(Background, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Size = UDim2.new(0, origSize.X.Offset, 0, 4),
+			Position = origPos,
 		})
+		TweenService:Create(Glow, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Thickness = 3,
+		}):Play()
 		collapse:Play()
 		collapse.Completed:Wait()
+		if not SysBroker.Parent then return end
 
-		-- Step 3: line shrinks sideways to nothing
-		TweenService:Create(Glow, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-			Thickness = 0,
-			Transparency = 1,
-		}):Play()
-		local vanish = TweenService:Create(Background, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
+		-- Step 4: the line shrinks to a point and snaps out with one last flash
+		local Flash = Instance.new("Frame")
+		Flash.Name = "PowerFlash"
+		Flash.Parent = SysBroker
+		Flash.AnchorPoint = Vector2.new(0.5, 0.5)
+		Flash.Position = UDim2.new(0.5, 0, 0.5, 0)
+		Flash.Size = UDim2.new(0, 6, 0, 6)
+		Flash.BackgroundColor3 = Color3.fromRGB(255, 250, 210)
+		Flash.BackgroundTransparency = 0
+		Flash.BorderSizePixel = 0
+		Flash.ZIndex = 22
+		local FlashCorner = Instance.new("UICorner")
+		FlashCorner.CornerRadius = UDim.new(1, 0)
+		FlashCorner.Parent = Flash
+
+		local vanish = TweenService:Create(Background, TweenInfo.new(0.12, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
 			Size = UDim2.new(0, 0, 0, 4),
 			ImageTransparency = 1,
 		})
+		TweenService:Create(Glow, TweenInfo.new(0.12, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
+			Thickness = 0,
+			Transparency = 1,
+		}):Play()
 		vanish:Play()
 		vanish.Completed:Wait()
+		if not SysBroker.Parent then return end
+
+		TweenService:Create(Flash, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.new(0, 40, 0, 40),
+			BackgroundTransparency = 1,
+		}):Play()
+		task.wait(0.22)
+		pcall(function() Flash:Destroy() end)
 	end
 
 	CloseButton.MouseButton1Click:Connect(function()
@@ -2974,7 +2992,7 @@ do
 	local FullCrownRotation = Crown.Rotation
 	local FullTransparency = Background.ImageTransparency
 
-	-- Phase 1 is split in two: line shoots out, then panel unfolds (adds up to ZOOM_TIME)
+	-- Phase 1 is split in two: Xbox-style pulse, then panel unfold (adds up to ZOOM_TIME)
 	local LINE_TIME = 0.5
 	local UNFOLD_TIME = ZOOM_TIME - LINE_TIME
 
@@ -3048,6 +3066,119 @@ do
 		end
 	end
 
+	-- Xbox 360-style boot pulse: a soft flash, a glowing core orb, and rippling rings
+	local pulseItems = {}
+
+	local function AddRing(delay, startSize, endSize, duration, thickness)
+		task.delay(delay, function()
+			if Conns.Unloaded then return end
+			local Ring = Instance.new("Frame")
+			Ring.Name = "XboxRing"
+			Ring.Parent = SysBroker
+			Ring.AnchorPoint = Vector2.new(0.5, 0.5)
+			Ring.Position = UDim2.new(0.5, 0, 0.5, 0)
+			Ring.Size = UDim2.new(0, startSize, 0, startSize)
+			Ring.BackgroundTransparency = 1
+			Ring.BorderSizePixel = 0
+			Ring.ZIndex = 24
+			local Corner = Instance.new("UICorner")
+			Corner.CornerRadius = UDim.new(1, 0)
+			Corner.Parent = Ring
+			local Stroke = Instance.new("UIStroke")
+			Stroke.Color = ACTIVE_COLOR
+			Stroke.Thickness = thickness
+			Stroke.Transparency = 0.05
+			Stroke.Parent = Ring
+			table.insert(pulseItems, Ring)
+
+			TweenService:Create(Ring, TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = UDim2.new(0, endSize, 0, endSize),
+			}):Play()
+			TweenService:Create(Stroke, TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Transparency = 1,
+				Thickness = thickness * 0.25,
+			}):Play()
+		end)
+	end
+
+	local function XboxPulse()
+		-- Soft flash bloom behind everything
+		local Flash = Instance.new("Frame")
+		Flash.Name = "XboxFlash"
+		Flash.Parent = SysBroker
+		Flash.AnchorPoint = Vector2.new(0.5, 0.5)
+		Flash.Position = UDim2.new(0.5, 0, 0.5, 0)
+		Flash.Size = UDim2.new(0, 60, 0, 60)
+		Flash.BackgroundColor3 = ACTIVE_COLOR
+		Flash.BackgroundTransparency = 0.4
+		Flash.BorderSizePixel = 0
+		Flash.ZIndex = 22
+		local FlashCorner = Instance.new("UICorner")
+		FlashCorner.CornerRadius = UDim.new(1, 0)
+		FlashCorner.Parent = Flash
+		table.insert(pulseItems, Flash)
+
+		TweenService:Create(Flash, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.new(0, 260, 0, 260),
+			BackgroundTransparency = 1,
+		}):Play()
+
+		-- Glowing core orb
+		local Glow2 = Instance.new("Frame")
+		Glow2.Name = "XboxOrbGlow"
+		Glow2.Parent = SysBroker
+		Glow2.AnchorPoint = Vector2.new(0.5, 0.5)
+		Glow2.Position = UDim2.new(0.5, 0, 0.5, 0)
+		Glow2.Size = UDim2.new(0, 0, 0, 0)
+		Glow2.BackgroundColor3 = ACTIVE_COLOR
+		Glow2.BackgroundTransparency = 0.5
+		Glow2.BorderSizePixel = 0
+		Glow2.ZIndex = 24
+		local Glow2Corner = Instance.new("UICorner")
+		Glow2Corner.CornerRadius = UDim.new(1, 0)
+		Glow2Corner.Parent = Glow2
+		table.insert(pulseItems, Glow2)
+
+		local Orb = Instance.new("Frame")
+		Orb.Name = "XboxOrb"
+		Orb.Parent = SysBroker
+		Orb.AnchorPoint = Vector2.new(0.5, 0.5)
+		Orb.Position = UDim2.new(0.5, 0, 0.5, 0)
+		Orb.Size = UDim2.new(0, 0, 0, 0)
+		Orb.BackgroundColor3 = Color3.fromRGB(255, 245, 190)
+		Orb.BackgroundTransparency = 0
+		Orb.BorderSizePixel = 0
+		Orb.ZIndex = 25
+		local Corner = Instance.new("UICorner")
+		Corner.CornerRadius = UDim.new(1, 0)
+		Corner.Parent = Orb
+		table.insert(pulseItems, Orb)
+
+		TweenService:Create(Orb, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.new(0, 26, 0, 26),
+		}):Play()
+		TweenService:Create(Glow2, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.new(0, 55, 0, 55),
+		}):Play()
+
+		task.delay(0.14, function()
+			if Conns.Unloaded then return end
+			TweenService:Create(Orb, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				Size = UDim2.new(0, 6, 0, 6),
+				BackgroundTransparency = 1,
+			}):Play()
+			TweenService:Create(Glow2, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				Size = UDim2.new(0, 10, 0, 10),
+				BackgroundTransparency = 1,
+			}):Play()
+		end)
+
+		AddRing(0.00, 10, 190, 0.45, 5)
+		AddRing(0.06, 8, 165, 0.42, 4)
+		AddRing(0.13, 7, 140, 0.38, 3)
+		AddRing(0.20, 6, 112, 0.30, 2)
+	end
+
 	task.spawn(function()
 		local done = false
 		task.spawn(function()
@@ -3062,14 +3193,15 @@ do
 
 		ZoomSound:Play()
 
-		-- Step 1: glowing line shoots out sideways
+		-- Step 1: Xbox 360-style gold pulse (flash + orb + expanding rings)
 		Background.ImageTransparency = 1
-		local line = TweenService:Create(Background, TweenInfo.new(LINE_TIME, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Size = UDim2.new(0, 500, 0, 4),
-		})
-		line:Play()
-		line.Completed:Wait()
+		XboxPulse()
+		task.wait(LINE_TIME)
+		for _, item in ipairs(pulseItems) do
+			pcall(function() item:Destroy() end)
+		end
 		if Conns.Unloaded then return end
+		Background.Size = UDim2.new(0, 500, 0, 4)
 
 		-- Step 2: panel unfolds vertically, fades in, glow settles, title appears
 		local unfoldInfo = TweenInfo.new(UNFOLD_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
