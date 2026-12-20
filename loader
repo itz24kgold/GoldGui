@@ -10,10 +10,15 @@
 ]]--
 
 if game.CoreGui:FindFirstChild("SysBroker") then
-	game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Gold GUI",Text = "GUI Already loaded, rejoin to re-execute",Duration = 5;})
+	game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Gold GUI",Text = "GUI already loaded, unload to reload it",Duration = 5;})
 	return
 end
-local version = 67
+local version = "1.26.4"
+local Conns = {Unloaded = false, OriginalFOV = workspace.CurrentCamera.FieldOfView}
+local function Track(c)
+	Conns[#Conns+1] = c
+	return c
+end
 --VARIABLES
 _G.AntiFlingToggled = false
 local Players = game:GetService("Players")
@@ -51,15 +56,6 @@ _G.shield = function(id)
 	if not table.find(ForceWhitelist,id) then
 		table.insert(ForceWhitelist, id)
 	end
-end
-
-local function RandomChar()
-	local length = math.random(1,5)
-	local array = {}
-	for i = 1, length do
-		array[i] = string.char(math.random(32, 126))
-	end
-	return table.concat(array)
 end
 
 local function ChangeToggleColor(Button)
@@ -454,7 +450,7 @@ Credits_Section_Button.BackgroundColor3 = Color3.fromRGB(255, 215, 0)
 Credits_Section_Button.BackgroundTransparency = 0.500
 Credits_Section_Button.BorderColor3 = Color3.fromRGB(0, 0, 0)
 Credits_Section_Button.BorderSizePixel = 0
-Credits_Section_Button.Position = UDim2.new(0, 0, 0, 115)
+Credits_Section_Button.Position = UDim2.new(0, 0, 0, 150)
 Credits_Section_Button.Size = UDim2.new(0, 105, 0, 30)
 Credits_Section_Button.Font = Enum.Font.Oswald
 Credits_Section_Button.Text = "Credits"
@@ -508,7 +504,7 @@ Announce_Label.BorderSizePixel = 0
 Announce_Label.Position = UDim2.new(0, 25, 0, 150)
 Announce_Label.Size = UDim2.new(0, 350, 0, 150)
 Announce_Label.Font = Enum.Font.SourceSans
-Announce_Label.Text = "This is an edited version of systembroken"
+Announce_Label.Text = "This is a highly edited version of SystemBroken\n\nVersion: " .. version
 Announce_Label.TextColor3 = Color3.fromRGB(255, 215, 0)
 Announce_Label.TextSize = 24.000
 Announce_Label.TextWrapped = true
@@ -736,7 +732,7 @@ CopyAnim_Button.BorderSizePixel = 0
 CopyAnim_Button.Position = UDim2.new(0, 25, 0, 300)
 CopyAnim_Button.Size = UDim2.new(0, 150, 0, 30)
 CopyAnim_Button.Font = Enum.Font.Oswald
-CopyAnim_Button.Text = "Copy Anim (target must be R15)"
+CopyAnim_Button.Text = "Copy Animations"
 CopyAnim_Button.TextColor3 = Color3.fromRGB(0, 0, 0)
 CopyAnim_Button.TextScaled = true
 CopyAnim_Button.TextSize = 14.000
@@ -779,7 +775,7 @@ AntiFling_Button.BorderSizePixel = 0
 AntiFling_Button.Position = UDim2.new(0, 25, 0, 25)
 AntiFling_Button.Size = UDim2.new(0, 150, 0, 30)
 AntiFling_Button.Font = Enum.Font.Oswald
-AntiFling_Button.Text = "Anti fling"
+AntiFling_Button.Text = "Performance Metrics"
 AntiFling_Button.TextColor3 = Color3.fromRGB(0, 0, 0)
 AntiFling_Button.TextScaled = true
 AntiFling_Button.TextSize = 14.000
@@ -806,10 +802,10 @@ AntiChatSpy_Button.BackgroundColor3 = Color3.fromRGB(255, 215, 0)
 AntiChatSpy_Button.BackgroundTransparency = 0.500
 AntiChatSpy_Button.BorderColor3 = Color3.fromRGB(0, 0, 0)
 AntiChatSpy_Button.BorderSizePixel = 0
-AntiChatSpy_Button.Position = UDim2.new(0, 210, 0, 25)
+AntiChatSpy_Button.Position = UDim2.new(0, 210, 0, 75)
 AntiChatSpy_Button.Size = UDim2.new(0, 150, 0, 30)
 AntiChatSpy_Button.Font = Enum.Font.Oswald
-AntiChatSpy_Button.Text = "Anti chat spy"
+AntiChatSpy_Button.Text = "FOV slider"
 AntiChatSpy_Button.TextColor3 = Color3.fromRGB(0, 0, 0)
 AntiChatSpy_Button.TextScaled = true
 AntiChatSpy_Button.TextSize = 14.000
@@ -821,10 +817,10 @@ Shaders_Button.BackgroundColor3 = Color3.fromRGB(255, 215, 0)
 Shaders_Button.BackgroundTransparency = 0.500
 Shaders_Button.BorderColor3 = Color3.fromRGB(0, 0, 0)
 Shaders_Button.BorderSizePixel = 0
-Shaders_Button.Position = UDim2.new(0, 210, 0, 75)
+Shaders_Button.Position = UDim2.new(0, 210, 0, 25)
 Shaders_Button.Size = UDim2.new(0, 150, 0, 30)
 Shaders_Button.Font = Enum.Font.Oswald
-Shaders_Button.Text = "Shaders"
+Shaders_Button.Text = "ESP"
 Shaders_Button.TextColor3 = Color3.fromRGB(0, 0, 0)
 Shaders_Button.TextScaled = true
 Shaders_Button.TextSize = 14.000
@@ -869,7 +865,7 @@ Jerk_Button.BorderSizePixel = 0
 Jerk_Button.Position = UDim2.new(0, 25, 0, 225)
 Jerk_Button.Size = UDim2.new(0, 150, 0, 30)
 Jerk_Button.Font = Enum.Font.Oswald
-Jerk_Button.Text = "Jerk"
+Jerk_Button.Text = "Jerk Tools"
 Jerk_Button.TextColor3 = Color3.fromRGB(0, 0, 0)
 Jerk_Button.TextScaled = true
 Jerk_Button.TextSize = 14.000
@@ -969,14 +965,62 @@ Credits_Label.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 Credits_Label.BorderColor3 = Color3.fromRGB(0, 0, 0)
 Credits_Label.BorderSizePixel = 0
 Credits_Label.Position = UDim2.new(0, 25, 0, 150)
-Credits_Label.Size = UDim2.new(0, 350, 0, 150)
+Credits_Label.Size = UDim2.new(0, 350, 0, 62)
 Credits_Label.Font = Enum.Font.SourceSans
-Credits_Label.Text = "Made by: RBXWITHME \nDiscord: itz24kgold\nVersion: "..version
+Credits_Label.Text = "OG made by: MalwareHUB\nEdited by: RBXWITHME"
 Credits_Label.TextColor3 = Color3.fromRGB(255, 215, 0)
 Credits_Label.TextSize = 24.000
 Credits_Label.TextWrapped = true
 Credits_Label.TextXAlignment = Enum.TextXAlignment.Left
 Credits_Label.TextYAlignment = Enum.TextYAlignment.Top
+
+local GunsLink = Instance.new("TextButton")
+GunsLink.Name = "GunsLink"
+GunsLink.Parent = Credits_Section
+GunsLink.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+GunsLink.BorderSizePixel = 0
+GunsLink.Position = UDim2.new(0, 25, 0, 218)
+GunsLink.Size = UDim2.new(0, 350, 0, 30)
+GunsLink.Font = Enum.Font.SourceSansBold
+GunsLink.RichText = true
+GunsLink.Text = "<u>guns.lol</u>  (click to open/copy)"
+GunsLink.TextColor3 = Color3.fromRGB(255, 215, 0)
+GunsLink.TextSize = 24
+GunsLink.TextXAlignment = Enum.TextXAlignment.Left
+GunsLink.AutoButtonColor = false
+GunsLink.MouseEnter:Connect(function()
+	GunsLink.TextColor3 = Color3.fromRGB(255, 255, 140)
+	GunsLink.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+end)
+GunsLink.MouseLeave:Connect(function()
+	GunsLink.TextColor3 = Color3.fromRGB(255, 215, 0)
+	GunsLink.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+end)
+GunsLink.MouseButton1Click:Connect(function()
+	local url = "https://guns.lol/itz24kgolden"
+	local opened = pcall(function()
+		game:GetService("GuiService"):OpenBrowserWindow(url)
+	end)
+	if not opened then
+		pcall(function() setclipboard(url) end)
+		SendNotify("Gold GUI", "Couldn't open the browser, link copied to clipboard", 5)
+	end
+end)
+
+local Avatar_Image = Instance.new("ImageLabel")
+Avatar_Image.Name = "Avatar_Image"
+Avatar_Image.Parent = Credits_Section
+Avatar_Image.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Avatar_Image.BorderSizePixel = 0
+Avatar_Image.Position = UDim2.new(0, 25, 0, 15)
+Avatar_Image.Size = UDim2.new(0, 120, 0, 120)
+Avatar_Image.Image = ""
+task.spawn(function()
+	pcall(function()
+		local creatorId = Players:GetUserIdFromNameAsync("RBXWITHME")
+		Avatar_Image.Image = Players:GetUserThumbnailAsync(creatorId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+	end)
+end)
 
 Crown.Name = "Crown"
 Crown.Parent = Background
@@ -1142,7 +1186,7 @@ CreateClicker(CopyTargetUserID_Button)
 CreateClicker(TeleportTarget_Button)
 
 CreateToggle(AntiFling_Button)
-CreateToggle(AntiChatSpy_Button)
+CreateClicker(AntiChatSpy_Button)
 CreateToggle(AntiAFK_Button)
 CreateToggle(Shaders_Button)
 CreateClicker(Day_Button)
@@ -1841,13 +1885,13 @@ CopyAnim_Button.MouseButton1Click:Connect(function()
 	ChangeToggleColor(CopyAnim_Button)
 
 	if CopyAnim_Button.Ticket_Asset.ImageColor3 == ACTIVE_COLOR then
-		CopyAnimCopyConnection = RunService.Heartbeat:Connect(function()
+		CopyAnimCopyConnection = Track(RunService.Heartbeat:Connect(function()
 			if CopyAnim_Button.Ticket_Asset.ImageColor3 ~= ACTIVE_COLOR then
 				return
 			end
 
 			pcall(CopyTargetAnimations)
-		end)
+		end))
 	else
 		if CopyAnimCopyConnection then
 			CopyAnimCopyConnection:Disconnect()
@@ -1950,93 +1994,352 @@ CopyTargetUserID_Button.MouseButton1Click:Connect(function()
     end
 end)
 
-TargetName_Input.FocusLost:Connect(function()
-	local LabelText = TargetName_Input.Text
-	local LabelTarget = GetPlayer(LabelText)
-	UpdateTarget(LabelTarget)
-end)
-
 --MISC
 
-AntiFling_Button.MouseButton1Click:Connect(function()
-	ChangeToggleColor(AntiFling_Button)
-	if AntiFling_Button.Ticket_Asset.ImageColor3 == ACTIVE_COLOR then
-		_G.AntiFlingToggled = true
-		loadstring(game:HttpGet('https://raw.githubusercontent.com/H20CalibreYT/SystemBroken/main/AntiFling'))()
-	else
-		_G.AntiFlingToggled = false
+--FPS + MS OVERLAY
+do
+	local StatsLabel = Instance.new("TextLabel")
+	StatsLabel.Name = "StatsLabel"
+	StatsLabel.Parent = SysBroker
+	StatsLabel.BackgroundTransparency = 1
+	StatsLabel.Position = UDim2.new(0, 15, 0, 50)
+	StatsLabel.Size = UDim2.new(0, 380, 0, 44)
+	StatsLabel.Font = Enum.Font.GothamBlack
+	StatsLabel.Text = "FPS: -- | -- ms"
+	StatsLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+	StatsLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+	StatsLabel.TextStrokeTransparency = 0
+	StatsLabel.TextSize = 34
+	StatsLabel.TextXAlignment = Enum.TextXAlignment.Left
+	StatsLabel.ZIndex = 100
+	StatsLabel.Visible = false
+	StatsLabel.Active = true
+	StatsLabel.Draggable = true
+
+	local frames, last = 0, tick()
+	Track(RunService.RenderStepped:Connect(function()
+		if not StatsLabel.Visible then
+			frames = 0
+			last = tick()
+			return
+		end
+		frames = frames + 1
+		local now = tick()
+		if now - last >= 0.5 then
+			local fps = math.floor(frames / (now - last) + 0.5)
+			local ping = 0
+			pcall(function()
+				ping = math.floor(game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue() + 0.5)
+			end)
+			StatsLabel.Text = "FPS: " .. fps .. " | " .. ping .. " ms"
+			frames = 0
+			last = now
+		end
+	end))
+
+	AntiFling_Button.MouseButton1Click:Connect(function()
+		ChangeToggleColor(AntiFling_Button)
+		StatsLabel.Visible = AntiFling_Button.Ticket_Asset.ImageColor3 == ACTIVE_COLOR
+	end)
+end
+
+--FOV SLIDER WINDOW
+local UIS = game:GetService("UserInputService")
+local FOV_MIN, FOV_MAX = 60, 120
+local FOVValue = math.clamp(math.floor(workspace.CurrentCamera.FieldOfView + 0.5), FOV_MIN, FOV_MAX)
+local FOVWindowOpen = false
+local FOVEnforce = false
+
+local FOVWindow = Instance.new("Frame")
+FOVWindow.Name = "FOVWindow"
+FOVWindow.Parent = SysBroker
+FOVWindow.AnchorPoint = Vector2.new(0.5, 0.5)
+FOVWindow.Position = UDim2.new(0.5, 390, 0.5, 0)
+FOVWindow.Size = UDim2.new(0, 260, 0, 120)
+FOVWindow.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+FOVWindow.BorderColor3 = Color3.fromRGB(255, 215, 0)
+FOVWindow.ZIndex = 9
+FOVWindow.Visible = false
+
+local FOVTitle = Instance.new("TextLabel")
+FOVTitle.Name = "FOVTitle"
+FOVTitle.Parent = FOVWindow
+FOVTitle.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+FOVTitle.BackgroundTransparency = 0.25
+FOVTitle.BorderSizePixel = 0
+FOVTitle.Size = UDim2.new(1, 0, 0, 30)
+FOVTitle.Font = Enum.Font.Oswald
+FOVTitle.Text = "FOV slider"
+FOVTitle.TextColor3 = Color3.fromRGB(255, 215, 0)
+FOVTitle.TextSize = 20
+FOVTitle.ZIndex = 10
+
+local FOVValueLabel = Instance.new("TextLabel")
+FOVValueLabel.Name = "FOVValueLabel"
+FOVValueLabel.Parent = FOVWindow
+FOVValueLabel.BackgroundTransparency = 1
+FOVValueLabel.Position = UDim2.new(0, 0, 0, 40)
+FOVValueLabel.Size = UDim2.new(1, 0, 0, 25)
+FOVValueLabel.Font = Enum.Font.Oswald
+FOVValueLabel.Text = "FOV: " .. FOVValue
+FOVValueLabel.TextColor3 = Color3.fromRGB(255, 215, 0)
+FOVValueLabel.TextSize = 20
+FOVValueLabel.ZIndex = 10
+
+local FOVTrack = Instance.new("Frame")
+FOVTrack.Name = "FOVTrack"
+FOVTrack.Parent = FOVWindow
+FOVTrack.Position = UDim2.new(0, 25, 0, 85)
+FOVTrack.Size = UDim2.new(0, 210, 0, 8)
+FOVTrack.BackgroundColor3 = INACTIVE_COLOR
+FOVTrack.BorderSizePixel = 0
+FOVTrack.ZIndex = 10
+
+local FOVFill = Instance.new("Frame")
+FOVFill.Name = "FOVFill"
+FOVFill.Parent = FOVTrack
+FOVFill.BackgroundColor3 = ACTIVE_COLOR
+FOVFill.BorderSizePixel = 0
+FOVFill.Size = UDim2.new(0, 0, 1, 0)
+FOVFill.ZIndex = 11
+
+local FOVKnob = Instance.new("Frame")
+FOVKnob.Name = "FOVKnob"
+FOVKnob.Parent = FOVTrack
+FOVKnob.AnchorPoint = Vector2.new(0.5, 0.5)
+FOVKnob.Size = UDim2.new(0, 16, 0, 16)
+FOVKnob.BackgroundColor3 = ACTIVE_COLOR
+FOVKnob.BorderSizePixel = 0
+FOVKnob.ZIndex = 12
+
+local function SetFOV(value)
+	FOVValue = math.clamp(math.floor(value + 0.5), FOV_MIN, FOV_MAX)
+	local alpha = (FOVValue - FOV_MIN) / (FOV_MAX - FOV_MIN)
+	FOVKnob.Position = UDim2.new(alpha, 0, 0.5, 0)
+	FOVFill.Size = UDim2.new(alpha, 0, 1, 0)
+	FOVValueLabel.Text = "FOV: " .. FOVValue
+	workspace.CurrentCamera.FieldOfView = FOVValue
+end
+
+local function SliderFromX(x)
+	local alpha = math.clamp((x - FOVTrack.AbsolutePosition.X) / FOVTrack.AbsoluteSize.X, 0, 1)
+	SetFOV(FOV_MIN + alpha * (FOV_MAX - FOV_MIN))
+end
+
+do
+	local alpha = (FOVValue - FOV_MIN) / (FOV_MAX - FOV_MIN)
+	FOVKnob.Position = UDim2.new(alpha, 0, 0.5, 0)
+	FOVFill.Size = UDim2.new(alpha, 0, 1, 0)
+end
+
+local SliderDragging = false
+local function IsPress(i)
+	return i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch
+end
+
+FOVTrack.InputBegan:Connect(function(input)
+	if IsPress(input) then
+		SliderDragging = true
+		FOVEnforce = true
+		SliderFromX(input.Position.X)
+	end
+end)
+FOVKnob.InputBegan:Connect(function(input)
+	if IsPress(input) then
+		SliderDragging = true
+		FOVEnforce = true
 	end
 end)
 
-AntiChatSpy_Button.MouseButton1Click:Connect(function()
-	ChangeToggleColor(AntiChatSpy_Button)
-	if AntiChatSpy_Button.Ticket_Asset.ImageColor3 == ACTIVE_COLOR then
-		repeat task.wait()
-			Players:Chat(RandomChar())
-		until AntiChatSpy_Button.Ticket_Asset.ImageColor3 == INACTIVE_COLOR
+local WindowDragging, DragStart, StartPos = false, nil, nil
+FOVTitle.InputBegan:Connect(function(input)
+	if IsPress(input) then
+		WindowDragging = true
+		DragStart = input.Position
+		StartPos = FOVWindow.Position
 	end
+end)
+
+Track(UIS.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		if SliderDragging then
+			SliderFromX(input.Position.X)
+		elseif WindowDragging then
+			local d = input.Position - DragStart
+			FOVWindow.Position = UDim2.new(StartPos.X.Scale, StartPos.X.Offset + d.X, StartPos.Y.Scale, StartPos.Y.Offset + d.Y)
+		end
+	end
+end))
+
+Track(UIS.InputEnded:Connect(function(input)
+	if IsPress(input) then
+		SliderDragging = false
+		WindowDragging = false
+	end
+end))
+
+Track(RunService.RenderStepped:Connect(function()
+	if FOVEnforce then
+		workspace.CurrentCamera.FieldOfView = FOVValue
+	end
+end))
+
+AntiChatSpy_Button.MouseButton1Click:Connect(function()
+	FOVWindowOpen = not FOVWindowOpen
+	FOVWindow.Visible = FOVWindowOpen and Background.Visible
 end)
 
 local AntiAFKFunction = nil
 AntiAFK_Button.MouseButton1Click:Connect(function()
 	ChangeToggleColor(AntiAFK_Button)
 	if AntiAFK_Button.Ticket_Asset.ImageColor3 == ACTIVE_COLOR then
-		AntiAFKFunction = plr.Idled:Connect(function()
+		AntiAFKFunction = Track(plr.Idled:Connect(function()
 			local VirtualUser = game:GetService("VirtualUser")
 			VirtualUser:CaptureController()
 			VirtualUser:ClickButton2(Vector2.new())
-		end)
+		end))
 	else
 		AntiAFKFunction:Disconnect()
 	end
 end)
 
+--ESP (name + decal)
+local ESP_DECAL_RAW = "120393233417932"
+local ESP_DECAL_ID = "rbxassetid://" .. ESP_DECAL_RAW
+local ESP_DECAL_THUMB = "rbxthumb://type=Asset&id=" .. ESP_DECAL_RAW .. "&w=420&h=420"
+local ESP_SOUND_ID = "rbxassetid://89846840753648"
+local ESPEnabled = false
+local ESPObjects = {}
+
+local function RemoveESP(player)
+	if ESPObjects[player] then
+		local holder = ESPObjects[player]
+		local char = holder.Parent
+		if char then
+			for _, v in pairs(char:GetDescendants()) do
+				if v.Name == "ESP_Decal" then v:Destroy() end
+			end
+		end
+		holder:Destroy()
+		ESPObjects[player] = nil
+	end
+end
+
+local function AddESP(player)
+	if player == plr then return end
+	RemoveESP(player)
+	local char = player.Character
+	if not char then return end
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+
+	local Gui = Instance.new("BillboardGui")
+	Gui.Name = "ESP_" .. player.Name
+	Gui.Adornee = root
+	Gui.AlwaysOnTop = true
+	Gui.Size = UDim2.new(4, 0, 6, 0)
+	Gui.MaxDistance = math.huge
+	Gui.ResetOnSpawn = false
+	Gui.Parent = root
+
+	local Decal = Instance.new("ImageLabel")
+	Decal.Name = "Decal"
+	Decal.BackgroundTransparency = 1
+	Decal.Size = UDim2.new(1, 0, 1, 0)
+	Decal.Image = ESP_DECAL_THUMB
+	Decal.ScaleType = Enum.ScaleType.Fit
+	Decal.Parent = Gui
+
+	local NameGui = Instance.new("BillboardGui")
+	NameGui.Name = "ESP_Name_" .. player.Name
+	NameGui.Adornee = root
+	NameGui.AlwaysOnTop = true
+	NameGui.Size = UDim2.new(0, 200, 0, 40)
+	NameGui.StudsOffset = Vector3.new(0, 4.5, 0)
+	NameGui.MaxDistance = math.huge
+	NameGui.ResetOnSpawn = false
+	NameGui.Parent = root
+
+	local NameLabel = Instance.new("TextLabel")
+	NameLabel.Name = "NameLabel"
+	NameLabel.BackgroundTransparency = 1
+	NameLabel.Size = UDim2.new(1, 0, 1, 0)
+	NameLabel.Font = Enum.Font.Oswald
+	NameLabel.Text = player.Name
+	NameLabel.TextColor3 = ACTIVE_COLOR
+	NameLabel.TextStrokeTransparency = 0
+	NameLabel.TextScaled = true
+	NameLabel.ZIndex = 5
+	NameLabel.Parent = NameGui
+
+	local Holder = Instance.new("Folder")
+	Holder.Name = "ESP_Holder_" .. player.Name
+	Holder.Parent = char
+	Gui.Parent = Holder
+	NameGui.Parent = Holder
+	for _, partName in pairs({"Head", "UpperTorso", "Torso"}) do
+		local part = char:FindFirstChild(partName)
+		if part and part:IsA("BasePart") then
+			for _, face in pairs(Enum.NormalId:GetEnumItems()) do
+				local d = Instance.new("Decal")
+				d.Name = "ESP_Decal"
+				d.Texture = ESP_DECAL_ID
+				d.Face = face
+				d.Parent = Holder
+				d.Parent = part
+			end
+		end
+	end
+	ESPObjects[player] = Holder
+end
+
+local ESPConnections = {}
+local function ESPTrackPlayer(player)
+	if player == plr then return end
+	ESPConnections[player] = Track(player.CharacterAdded:Connect(function()
+		if ESPEnabled then
+			task.wait(0.5)
+			if ESPEnabled then AddESP(player) end
+		end
+	end))
+	if ESPEnabled and player.Character then
+		AddESP(player)
+	end
+end
+
+Track(Players.PlayerAdded:Connect(function(player)
+	ESPTrackPlayer(player)
+end))
+Track(Players.PlayerRemoving:Connect(function(player)
+	RemoveESP(player)
+	if ESPConnections[player] then
+		ESPConnections[player]:Disconnect()
+		ESPConnections[player] = nil
+	end
+end))
+for _, p in pairs(Players:GetPlayers()) do
+	ESPTrackPlayer(p)
+end
+
 Shaders_Button.MouseButton1Click:Connect(function()
 	ChangeToggleColor(Shaders_Button)
-	if Shaders_Button.Ticket_Asset.ImageColor3 == ACTIVE_COLOR then
-		local Sky = Instance.new("Sky")
-		local Bloom = Instance.new("BloomEffect")
-		local Blur = Instance.new("BlurEffect")
-		local ColorC = Instance.new("ColorCorrectionEffect")
-		local SunRays = Instance.new("SunRaysEffect")
-
-		Light.Brightness = 2.25
-		Light.ExposureCompensation = 0.1
-		Light.ClockTime = 17.55
-
-		Sky.SkyboxBk = "http://www.roblox.com/asset/?id=144933338"
-		Sky.SkyboxDn = "http://www.roblox.com/asset/?id=144931530"
-		Sky.SkyboxFt = "http://www.roblox.com/asset/?id=144933262"
-		Sky.SkyboxLf = "http://www.roblox.com/asset/?id=144933244"
-		Sky.SkyboxRt = "http://www.roblox.com/asset/?id=144933299"
-		Sky.SkyboxUp = "http://www.roblox.com/asset/?id=144931564"
-		Sky.StarCount = 5000
-		Sky.SunAngularSize = 5
-		Sky.Parent = Light
-
-		Bloom.Intensity = 0.3
-		Bloom.Size = 10
-		Bloom.Threshold = 0.8
-		Bloom.Parent = Light
-
-		Blur.Size = 5
-		Blur.Parent = Light
-
-		ColorC.Brightness = 0
-		ColorC.Contrast = 0.1
-		ColorC.Saturation = 0.25
-		ColorC.TintColor = Color3.fromRGB(255, 255, 255)
-		ColorC.Parent = Light
-
-		SunRays.Intensity = 0.1
-		SunRays.Spread = 0.8
-		SunRays.Parent = Light
-	else
-		for i,v in pairs(Light:GetChildren()) do
-			v:Destroy()
+	ESPEnabled = Shaders_Button.Ticket_Asset.ImageColor3 == ACTIVE_COLOR
+	if ESPEnabled then
+		local Sound = Instance.new("Sound")
+		Sound.SoundId = ESP_SOUND_ID
+		Sound.Volume = 1
+		Sound.Parent = game:GetService("SoundService")
+		Sound:Play()
+		Sound.Ended:Connect(function()
+			Sound:Destroy()
+		end)
+		for _, p in pairs(Players:GetPlayers()) do
+			AddESP(p)
 		end
-		Light.Brightness = 2
-		Light.ExposureCompensation = 0
+	else
+		for p in pairs(ESPObjects) do
+			RemoveESP(p)
+		end
 	end
 end)
 
@@ -2117,16 +2420,16 @@ ChatBox_Input.FocusLost:Connect(function()
 end)
 
 --GUI Functions
-Players.PlayerRemoving:Connect(function(player)
+Track(Players.PlayerRemoving:Connect(function(player)
 	pcall(function()
 		if player.Name == TargetedPlayer then
 			UpdateTarget(nil)
 			SendNotify("Gold GUI","Targeted player left/rejoined.",5)
 		end
 	end)
-end)
+end))
 
-plr.CharacterAdded:Connect(function(x)
+Track(plr.CharacterAdded:Connect(function(x)
 	task.wait(GetPing()+0.1)
 	x:WaitForChild("Humanoid")
 	if SavedCheckpoint ~= nil then
@@ -2197,17 +2500,18 @@ plr.CharacterAdded:Connect(function(x)
 		game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId, game.JobId, plr)
 	end
 	appearance:Destroy()
-end)
+end))
 
-game:GetService("UserInputService").InputBegan:Connect(function(input,gameProcessedEvent)
+Track(game:GetService("UserInputService").InputBegan:Connect(function(input,gameProcessedEvent)
 	if gameProcessedEvent then return end
 	if input.KeyCode == Enum.KeyCode.B then
 		Background.Visible = not Background.Visible
+		FOVWindow.Visible = FOVWindowOpen and Background.Visible
 	end
-end)
+end))
 
 task.spawn(function()
-	while task.wait(60) do
+	while task.wait(60) and not Conns.Unloaded do
 		pcall(function()
 			local age = plr.AccountAge
 			local date_1 = os.date("%Y-%m-%d", os.time()-age * 24 * 3600)
@@ -2235,3 +2539,578 @@ task.spawn(function()
 end)
 
 SendNotify("Gold GUI","GUI developed by Gold",10)
+
+--UNLOAD (X BUTTON)
+do
+	local CloseButton = Instance.new("TextButton")
+	CloseButton.Name = "CloseButton"
+	CloseButton.Parent = Background
+	CloseButton.AnchorPoint = Vector2.new(1, 0)
+	CloseButton.Position = UDim2.new(1, 0, 0, 0)
+	CloseButton.Size = UDim2.new(0, 30, 0, 30)
+	CloseButton.BackgroundColor3 = Color3.fromRGB(255, 215, 0)
+	CloseButton.BackgroundTransparency = 0.5
+	CloseButton.BorderSizePixel = 0
+	CloseButton.Font = Enum.Font.Oswald
+	CloseButton.Text = "X"
+	CloseButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+	CloseButton.TextSize = 22
+	CloseButton.ZIndex = 20
+
+	local Closing = false
+
+	local function OutroSparkles()
+		local cx = -Crown.Size.X.Offset * 0.3 + Crown.Size.X.Offset / 2
+		local cy = -Crown.Size.Y.Offset * 0.8 + Crown.Size.Y.Offset / 2
+		for i = 1, 14 do
+			local s = Instance.new("Frame")
+			s.AnchorPoint = Vector2.new(0.5, 0.5)
+			s.BackgroundColor3 = (i % 2 == 0) and ACTIVE_COLOR or Color3.fromRGB(255, 245, 170)
+			s.BorderSizePixel = 0
+			s.Size = UDim2.new(0, math.random(4, 8), 0, math.random(4, 8))
+			s.Rotation = 45
+			s.Position = UDim2.new(0, cx, 0, cy)
+			s.ZIndex = 21
+			s.Parent = Background
+
+			local angle = (i / 14) * math.pi * 2 + math.random() * 0.4
+			local dist = math.random(40, 85)
+			TweenService:Create(s, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = UDim2.new(0, cx + math.cos(angle) * dist, 0, cy + math.sin(angle) * dist),
+				BackgroundTransparency = 1,
+				Rotation = 225,
+				Size = UDim2.new(0, 0, 0, 0),
+			}):Play()
+			task.delay(0.45, function() s:Destroy() end)
+		end
+	end
+
+	local function PlayOutro()
+		-- Nothing to animate if the GUI is hidden with B
+		if not Background.Visible then return end
+
+		-- Hide the extra windows right away
+		FOVWindow.Visible = false
+		local stats = SysBroker:FindFirstChild("StatsLabel")
+		if stats then stats.Visible = false end
+
+		-- Same zoom sound as the intro, plays during the collapse
+		local OutroSound = Instance.new("Sound")
+		OutroSound.SoundId = "rbxassetid://88740697673041"
+		OutroSound.Volume = 1
+		OutroSound.Parent = game:GetService("SoundService")
+		OutroSound:Play()
+		task.delay(2, function() OutroSound:Destroy() end)
+
+		Background.Draggable = false
+
+		-- Glow stroke that flashes in while collapsing
+		local Glow = Instance.new("UIStroke")
+		Glow.Color = ACTIVE_COLOR
+		Glow.Thickness = 0
+		Glow.Transparency = 1
+		Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		Glow.Parent = Background
+
+		-- Step 1: crown spins and shrinks away with sparkles
+		OutroSparkles()
+		TweenService:Create(Crown, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+			Size = UDim2.new(0, 0, 0, 0),
+			Rotation = Crown.Rotation + 360,
+		}):Play()
+		task.wait(0.35)
+
+		-- Step 2: title fades, panel collapses into a glowing line
+		Background.ClipsDescendants = true
+		TweenService:Create(TitleBarLabel, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			TextTransparency = 1,
+			BackgroundTransparency = 1,
+		}):Play()
+		TweenService:Create(Glow, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Thickness = 5,
+			Transparency = 0,
+		}):Play()
+		local collapse = TweenService:Create(Background, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+			Size = UDim2.new(0, 500, 0, 4),
+		})
+		collapse:Play()
+		collapse.Completed:Wait()
+
+		-- Step 3: line shrinks sideways to nothing
+		TweenService:Create(Glow, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Thickness = 0,
+			Transparency = 1,
+		}):Play()
+		local vanish = TweenService:Create(Background, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
+			Size = UDim2.new(0, 0, 0, 4),
+			ImageTransparency = 1,
+		})
+		vanish:Play()
+		vanish.Completed:Wait()
+	end
+
+	CloseButton.MouseButton1Click:Connect(function()
+		if Closing then return end
+		Closing = true
+
+		-- Cleanup happens immediately
+		Conns.Unloaded = true
+		FOVEnforce = false
+		ESPEnabled = false
+		pcall(function()
+			for p in pairs(ESPObjects) do
+				RemoveESP(p)
+			end
+		end)
+		pcall(function() workspace.CurrentCamera.FieldOfView = Conns.OriginalFOV end)
+		_G.AntiFlingToggled = false
+		_G.shield = nil
+		pcall(function() AntiAFKFunction:Disconnect() end)
+		pcall(function() AntiRagdollFunction:Disconnect() end)
+		pcall(function() CopyAnimCopyConnection:Disconnect() end)
+		for _, c in ipairs(Conns) do
+			pcall(function() c:Disconnect() end)
+		end
+		for _, c in pairs(ESPConnections) do
+			pcall(function() c:Disconnect() end)
+		end
+
+		-- Then the outro, and the GUI is always destroyed at the end
+		task.spawn(function()
+			pcall(PlayOutro)
+			SysBroker:Destroy()
+		end)
+	end)
+end
+
+--CHAT LOG TAB
+do
+	local TextChatService = game:GetService("TextChatService")
+
+	local Chat_Section_Button = Misc_Section_Button:Clone()
+	Chat_Section_Button.Name = "Chat_Section_Button"
+	Chat_Section_Button.Text = "Chat Logs"
+	Chat_Section_Button.Position = UDim2.new(0, 0, 0, 115)
+	Chat_Section_Button.Parent = SectionList
+
+	local Chat_Section = Instance.new("ScrollingFrame")
+	Chat_Section.Name = "Chat_Section"
+	Chat_Section.Parent = Background
+	Chat_Section.Active = true
+	Chat_Section.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+	Chat_Section.BackgroundTransparency = 0
+	Chat_Section.BorderSizePixel = 0
+	Chat_Section.Position = UDim2.new(0, 105, 0, 30)
+	Chat_Section.Size = UDim2.new(0, 395, 0, 320)
+	Chat_Section.Visible = false
+	Chat_Section.CanvasSize = UDim2.new(0, 0, 0, 0)
+	Chat_Section.AutomaticCanvasSize = Enum.AutomaticSize.None
+	Chat_Section.ScrollingDirection = Enum.ScrollingDirection.Y
+	Chat_Section.ScrollingEnabled = true
+	Chat_Section.ScrollBarThickness = 6
+	Chat_Section.ScrollBarImageColor3 = Color3.fromRGB(255, 215, 0)
+	Chat_Section.ScrollBarImageTransparency = 0
+
+	local Layout = Instance.new("UIListLayout")
+	Layout.Parent = Chat_Section
+	Layout.SortOrder = Enum.SortOrder.LayoutOrder
+	Layout.Padding = UDim.new(0, 3)
+
+	local Pad = Instance.new("UIPadding")
+	Pad.Parent = Chat_Section
+	Pad.PaddingLeft = UDim.new(0, 8)
+	Pad.PaddingRight = UDim.new(0, 8)
+	Pad.PaddingTop = UDim.new(0, 5)
+
+	local function UpdateCanvas()
+		Chat_Section.CanvasSize = UDim2.new(0, 0, 0, Layout.AbsoluteContentSize.Y + 10)
+	end
+	Layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(UpdateCanvas)
+
+	Chat_Section_Button.MouseButton1Click:Connect(function()
+		ChangeSection(Chat_Section_Button)
+	end)
+
+	local MAX_LOGS = 300
+	local order = 0
+	local function Unescape(str)
+		return (str:gsub("&lt;", "<"):gsub("&gt;", ">"):gsub("&quot;", '"'):gsub("&apos;", "'"):gsub("&amp;", "&"))
+	end
+
+	local function AddLog(tag, name, text)
+		order = order + 1
+		local atBottom = Chat_Section.CanvasPosition.Y + Chat_Section.AbsoluteWindowSize.Y >= Chat_Section.CanvasSize.Y.Offset - 20
+
+		local Entry = Instance.new("TextLabel")
+		Entry.Name = "Log"
+		Entry.LayoutOrder = order
+		Entry.BackgroundTransparency = 1
+		Entry.Size = UDim2.new(1, -4, 0, 0)
+		Entry.AutomaticSize = Enum.AutomaticSize.Y
+		Entry.Font = Enum.Font.SourceSans
+		Entry.RichText = false
+		Entry.TextSize = 18
+		Entry.TextColor3 = Color3.fromRGB(255, 215, 0)
+		Entry.TextWrapped = true
+		Entry.TextXAlignment = Enum.TextXAlignment.Left
+		Entry.TextYAlignment = Enum.TextYAlignment.Top
+		Entry.Text = "[" .. os.date("%H:%M:%S") .. "]" .. tag .. " " .. name .. ": " .. text
+		Entry.Parent = Chat_Section
+
+		local entries = {}
+		for _, v in ipairs(Chat_Section:GetChildren()) do
+			if v.Name == "Log" then
+				entries[#entries + 1] = v
+			end
+		end
+		if #entries > MAX_LOGS then
+			table.sort(entries, function(x, y) return x.LayoutOrder < y.LayoutOrder end)
+			for i = 1, #entries - MAX_LOGS do
+				entries[i]:Destroy()
+			end
+		end
+
+		if atBottom then
+			task.defer(function()
+				UpdateCanvas()
+				Chat_Section.CanvasPosition = Vector2.new(0, math.max(0, Chat_Section.CanvasSize.Y.Offset - Chat_Section.AbsoluteWindowSize.Y))
+			end)
+		end
+	end
+
+	local usingNewChat = false
+	pcall(function()
+		usingNewChat = TextChatService.ChatVersion == Enum.ChatVersion.TextChatService
+	end)
+
+	if usingNewChat then
+		Track(TextChatService.MessageReceived:Connect(function(msg)
+			pcall(function()
+				local source = msg.TextSource
+				if not source then return end
+				local sender = Players:GetPlayerByUserId(source.UserId)
+				local name = sender and sender.Name or tostring(source.Name)
+				local tag = ""
+				local channel = msg.TextChannel
+				if channel then
+					if string.find(channel.Name, "RBXWhisper") then
+						tag = " [Whisper]"
+					elseif string.find(channel.Name, "RBXTeam") then
+						tag = " [Team]"
+					end
+				end
+				AddLog(tag, name, Unescape(msg.Text))
+			end)
+		end))
+	else
+		local hooked = {}
+		local function HookPlayer(p)
+			if hooked[p] then return end
+			hooked[p] = true
+			Track(p.Chatted:Connect(function(message)
+				AddLog("", p.Name, message)
+			end))
+		end
+		for _, p in ipairs(Players:GetPlayers()) do
+			HookPlayer(p)
+		end
+		Track(Players.PlayerAdded:Connect(HookPlayer))
+	end
+end
+
+--AVATAR CLICK SOUND
+do
+	local AvatarSoundPlaying = false
+	Avatar_Image.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			if AvatarSoundPlaying then return end
+			AvatarSoundPlaying = true
+			local AvatarSound = Instance.new("Sound")
+			AvatarSound.SoundId = "rbxassetid://100192232331958"
+			AvatarSound.Volume = 1
+			AvatarSound.Parent = game:GetService("SoundService")
+			AvatarSound:Play()
+			AvatarSound.Ended:Connect(function()
+				AvatarSound:Destroy()
+				AvatarSoundPlaying = false
+			end)
+		end
+	end)
+end
+
+--TARGET AUTOCOMPLETE
+do
+	TargetName_Input.TextXAlignment = Enum.TextXAlignment.Left
+	local Ghost = Instance.new("TextLabel")
+	Ghost.Name = "TargetGhost"
+	Ghost.Parent = Target_Section
+	Ghost.BackgroundTransparency = 1
+	Ghost.Position = TargetName_Input.Position
+	Ghost.Size = TargetName_Input.Size
+	Ghost.Font = TargetName_Input.Font
+	Ghost.TextSize = TargetName_Input.TextSize
+	Ghost.TextColor3 = TargetName_Input.TextColor3
+	Ghost.TextTransparency = 0.5
+	Ghost.TextXAlignment = Enum.TextXAlignment.Left
+	Ghost.RichText = true
+	Ghost.ZIndex = TargetName_Input.ZIndex
+	Ghost.Text = ""
+
+	local function Esc(str)
+		return (str:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+	end
+
+	-- Returns player, fillText
+	-- 1) exact username/display match (only if it points to exactly one player)
+	-- 2) otherwise a prefix match on username OR display name, only if exactly
+	--    one player matches. fillText is the full text to fill in (nil if exact).
+	local function FindPlayer(typed)
+		local q = (typed:gsub("^@", "")):lower()
+		if q == "" or q == "target..." then return nil end
+
+		-- exact matches
+		local exactAny, exactAnyCount = nil, 0
+		local exactName, exactNameCount = nil, 0
+		for _, p in ipairs(Players:GetPlayers()) do
+			local byName = p.Name:lower() == q
+			local byDisplay = p.DisplayName:lower() == q
+			if byName or byDisplay then
+				exactAny = p
+				exactAnyCount = exactAnyCount + 1
+			end
+			if byName then
+				exactName = p
+				exactNameCount = exactNameCount + 1
+			end
+		end
+		if exactAnyCount == 1 then return exactAny, nil end
+		if exactAnyCount > 1 then
+			-- several players share this text: a real username match wins
+			if exactNameCount == 1 then return exactName, nil end
+			return nil
+		end
+
+		-- prefix matches
+		if #q < 2 then return nil end
+		local found, fill, count = nil, nil, 0
+		for _, p in ipairs(Players:GetPlayers()) do
+			if p.Name:sub(1, #q):lower() == q then
+				found, fill = p, p.Name
+				count = count + 1
+			elseif p.DisplayName:sub(1, #q):lower() == q then
+				found, fill = p, p.DisplayName
+				count = count + 1
+			end
+		end
+		if count == 1 then return found, fill end
+		return nil
+	end
+
+	local function Clean(str)
+		return (str:gsub("\t", ""))
+	end
+
+	local Suggestion = nil
+	local function Refresh()
+		Suggestion = nil
+		Ghost.Text = ""
+		local typed = TargetName_Input.Text
+		local q = (typed:gsub("^@", "")):lower()
+		local p, fill = FindPlayer(typed)
+		if p and fill and #fill > #q then
+			Suggestion = fill
+			Ghost.Text = '<font transparency="1">' .. Esc(typed) .. "</font>" .. Esc(fill:sub(#q + 1))
+		end
+	end
+
+	local function ApplyFill()
+		local clean = Clean(TargetName_Input.Text)
+		local p, fill = FindPlayer(clean)
+		local result = fill or clean
+		if TargetName_Input.Text ~= result then
+			TargetName_Input.Text = result
+		end
+		TargetName_Input.CursorPosition = #result + 1
+	end
+
+	TargetName_Input:GetPropertyChangedSignal("Text"):Connect(function()
+		-- A tab character got typed: strip it and fill in the suggestion
+		if TargetName_Input.Text:find("\t") then
+			ApplyFill()
+			return
+		end
+		Refresh()
+	end)
+	TargetName_Input.Focused:Connect(Refresh)
+
+	TargetName_Input.FocusLost:Connect(function()
+		local typed = Clean(TargetName_Input.Text)
+		Suggestion = nil
+		Ghost.Text = ""
+		local p = FindPlayer(typed)
+		UpdateTarget(p) -- nil resets the target box
+	end)
+
+	Track(UIS.InputBegan:Connect(function(input)
+		if input.KeyCode == Enum.KeyCode.Tab and TargetName_Input:IsFocused() then
+			-- run once now and once after the TextBox has finished its own tab handling
+			task.defer(ApplyFill)
+			task.delay(0.03, function()
+				if TargetName_Input:IsFocused() then
+					ApplyFill()
+				end
+			end)
+		end
+	end))
+end
+
+--INTRO ANIMATION
+do
+	local ContentProvider = game:GetService("ContentProvider")
+	local ZOOM_TIME = 1.451
+	local CROWN_DELAY = 1
+	local FullSize = UDim2.new(0, 500, 0, 350)
+	local FullCrown = Crown.Size
+	local FullCrownRotation = Crown.Rotation
+	local FullTransparency = Background.ImageTransparency
+
+	-- Phase 1 is split in two: line shoots out, then panel unfolds (adds up to ZOOM_TIME)
+	local LINE_TIME = 0.5
+	local UNFOLD_TIME = ZOOM_TIME - LINE_TIME
+
+	Background.ClipsDescendants = true
+	Background.Size = UDim2.new(0, 0, 0, 4)
+	Background.ImageTransparency = 1
+	Crown.Size = UDim2.new(0, 0, 0, 0)
+	TitleBarLabel.TextTransparency = 1
+
+	-- Glow stroke around the panel
+	local Glow = Instance.new("UIStroke")
+	Glow.Color = ACTIVE_COLOR
+	Glow.Thickness = 6
+	Glow.Transparency = 0
+	Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	Glow.Parent = Background
+
+	-- Shine streak that sweeps across during the pause
+	local Shine = Instance.new("Frame")
+	Shine.Name = "IntroShine"
+	Shine.Parent = Background
+	Shine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	Shine.BorderSizePixel = 0
+	Shine.Size = UDim2.new(0, 90, 1, 0)
+	Shine.Position = UDim2.new(0, -100, 0, 0)
+	Shine.ZIndex = 15
+	local ShineGradient = Instance.new("UIGradient")
+	ShineGradient.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 0.55),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	ShineGradient.Parent = Shine
+
+	local ZoomSound = Instance.new("Sound")
+	ZoomSound.SoundId = "rbxassetid://88740697673041"
+	ZoomSound.Volume = 1
+	ZoomSound.Parent = game:GetService("SoundService")
+
+	local CrownSound = Instance.new("Sound")
+	CrownSound.SoundId = "rbxassetid://446961725"
+	CrownSound.Volume = 1
+	CrownSound.Parent = game:GetService("SoundService")
+
+	local function Sparkles()
+		-- Crown center relative to Background (crown sits at 0,0 with anchor 0.3,0.8)
+		local cx = -FullCrown.X.Offset * 0.3 + FullCrown.X.Offset / 2
+		local cy = -FullCrown.Y.Offset * 0.8 + FullCrown.Y.Offset / 2
+		for i = 1, 16 do
+			local s = Instance.new("Frame")
+			s.AnchorPoint = Vector2.new(0.5, 0.5)
+			s.BackgroundColor3 = (i % 2 == 0) and ACTIVE_COLOR or Color3.fromRGB(255, 245, 170)
+			s.BorderSizePixel = 0
+			s.Size = UDim2.new(0, math.random(4, 8), 0, math.random(4, 8))
+			s.Rotation = 45
+			s.Position = UDim2.new(0, cx, 0, cy)
+			s.ZIndex = 21
+			s.Parent = Background
+
+			local angle = (i / 16) * math.pi * 2 + math.random() * 0.4
+			local dist = math.random(45, 95)
+			local target = UDim2.new(0, cx + math.cos(angle) * dist, 0, cy + math.sin(angle) * dist)
+			local info = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			TweenService:Create(s, info, {
+				Position = target,
+				BackgroundTransparency = 1,
+				Rotation = 225,
+				Size = UDim2.new(0, 0, 0, 0),
+			}):Play()
+			task.delay(0.55, function() s:Destroy() end)
+		end
+	end
+
+	task.spawn(function()
+		local done = false
+		task.spawn(function()
+			pcall(function() ContentProvider:PreloadAsync({ZoomSound, CrownSound}) end)
+			done = true
+		end)
+		local waited = 0
+		while not done and waited < 3 do
+			waited = waited + task.wait(0.05)
+		end
+		if Conns.Unloaded then return end
+
+		ZoomSound:Play()
+
+		-- Step 1: glowing line shoots out sideways
+		Background.ImageTransparency = 1
+		local line = TweenService:Create(Background, TweenInfo.new(LINE_TIME, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			Size = UDim2.new(0, 500, 0, 4),
+		})
+		line:Play()
+		line.Completed:Wait()
+		if Conns.Unloaded then return end
+
+		-- Step 2: panel unfolds vertically, fades in, glow settles, title appears
+		local unfoldInfo = TweenInfo.new(UNFOLD_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		local unfold = TweenService:Create(Background, unfoldInfo, {
+			Size = FullSize,
+			ImageTransparency = FullTransparency,
+		})
+		TweenService:Create(Glow, TweenInfo.new(UNFOLD_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Thickness = 0,
+			Transparency = 1,
+		}):Play()
+		TweenService:Create(TitleBarLabel, TweenInfo.new(UNFOLD_TIME * 0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			TextTransparency = 0,
+		}):Play()
+		unfold:Play()
+		unfold.Completed:Wait()
+		if Conns.Unloaded then return end
+
+		-- Pause: shine sweeps across the panel (same length as before)
+		TweenService:Create(Shine, TweenInfo.new(CROWN_DELAY, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+			Position = UDim2.new(1, 10, 0, 0),
+		}):Play()
+		task.wait(CROWN_DELAY)
+		if Conns.Unloaded then return end
+
+		Shine:Destroy()
+		Glow:Destroy()
+		Background.ClipsDescendants = false
+
+		-- Crown spins in with the elastic bounce + sparkle burst
+		CrownSound:Play()
+		Crown.Rotation = FullCrownRotation - 360
+		TweenService:Create(Crown, TweenInfo.new(0.5, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out), {
+			Size = FullCrown,
+		}):Play()
+		TweenService:Create(Crown, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Rotation = FullCrownRotation,
+		}):Play()
+		Sparkles()
+
+		ZoomSound.Ended:Connect(function() ZoomSound:Destroy() end)
+		CrownSound.Ended:Connect(function() CrownSound:Destroy() end)
+	end)
+end
