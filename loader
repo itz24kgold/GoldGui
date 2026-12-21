@@ -13,7 +13,7 @@ if game.CoreGui:FindFirstChild("SysBroker") then
 	game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Gold GUI",Text = "GUI already loaded, unload to reload it",Duration = 5;})
 	return
 end
-local version = "1.26.5"
+local version = "1.26.6"
 local Conns = {Unloaded = false, OriginalFOV = workspace.CurrentCamera.FieldOfView}
 local function Track(c)
 	Conns[#Conns+1] = c
@@ -790,7 +790,7 @@ AntiAFK_Button.BorderSizePixel = 0
 AntiAFK_Button.Position = UDim2.new(0, 25, 0, 75)
 AntiAFK_Button.Size = UDim2.new(0, 150, 0, 30)
 AntiAFK_Button.Font = Enum.Font.Oswald
-AntiAFK_Button.Text = "Anti AFK"
+AntiAFK_Button.Text = "Remove FPS Cap"
 AntiAFK_Button.TextColor3 = Color3.fromRGB(0, 0, 0)
 AntiAFK_Button.TextScaled = true
 AntiAFK_Button.TextSize = 14.000
@@ -1187,7 +1187,7 @@ CreateClicker(TeleportTarget_Button)
 
 CreateToggle(AntiFling_Button)
 CreateClicker(AntiChatSpy_Button)
-CreateToggle(AntiAFK_Button)
+CreateClicker(AntiAFK_Button)
 CreateToggle(Shaders_Button)
 CreateClicker(Day_Button)
 CreateClicker(Night_Button)
@@ -2005,7 +2005,7 @@ do
 	StatsLabel.Position = UDim2.new(0, 15, 0, 50)
 	StatsLabel.Size = UDim2.new(0, 380, 0, 44)
 	StatsLabel.Font = Enum.Font.GothamBlack
-	StatsLabel.Text = "FPS: -- | -- ms"
+	StatsLabel.Text = "-- FPS | -- ms"
 	StatsLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
 	StatsLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
 	StatsLabel.TextStrokeTransparency = 0
@@ -2029,9 +2029,9 @@ do
 			local fps = math.floor(frames / (now - last) + 0.5)
 			local ping = 0
 			pcall(function()
-				ping = math.floor(game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue() + 0.5)
+				ping = math.floor(plr:GetNetworkPing() * 1000 + 0.5)
 			end)
-			StatsLabel.Text = "FPS: " .. fps .. " | " .. ping .. " ms"
+			StatsLabel.Text = fps .. " FPS | " .. ping .. " ms"
 			frames = 0
 			last = now
 		end
@@ -2191,15 +2191,17 @@ end)
 
 local AntiAFKFunction = nil
 AntiAFK_Button.MouseButton1Click:Connect(function()
-	ChangeToggleColor(AntiAFK_Button)
-	if AntiAFK_Button.Ticket_Asset.ImageColor3 == ACTIVE_COLOR then
-		AntiAFKFunction = Track(plr.Idled:Connect(function()
-			local VirtualUser = game:GetService("VirtualUser")
-			VirtualUser:CaptureController()
-			VirtualUser:ClickButton2(Vector2.new())
-		end))
+	if setfpscap then
+		local ok = pcall(function()
+			setfpscap(0)
+		end)
+		if ok then
+			SendNotify("Gold GUI", "FPS cap removed", 3)
+		else
+			SendNotify("Gold GUI", "Couldn't remove the FPS cap", 4)
+		end
 	else
-		AntiAFKFunction:Disconnect()
+		SendNotify("Gold GUI", "Your executor doesn't support removing the FPS cap", 5)
 	end
 end)
 
